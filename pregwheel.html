@@ -6,251 +6,387 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Pregwheel">
-<meta name="theme-color" content="#5c2d91">
+<meta name="theme-color" content="#f4f3f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141318" media="(prefers-color-scheme: dark)">
 <title>Pregwheel</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%235c2d91'/%3E%3Ctext x='50' y='66' font-size='52' text-anchor='middle' fill='white' font-family='system-ui' font-weight='700'%3EP%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%23534ab7'/%3E%3Ctext x='50' y='66' font-size='52' text-anchor='middle' fill='white' font-family='system-ui' font-weight='700'%3EP%3C/text%3E%3C/svg%3E">
 <style>
+:root{
+  --bg:#f4f3f8; --card:#fff; --text:#1f1d2b; --muted:#6b6880; --line:#d9d6e3;
+  --accent:#534ab7; --accent-soft:#cecbf6; --focus:#7f77dd; --seg:#e6e4ee;
+  --warn-bg:#faeeda; --warn-t:#633806; --warn-s:#854f0b;
+  --ok-bg:#eaf3de; --ok-t:#27500a; --ok-s:#3b6d11;
+  --info-bg:#eeedfe; --info-t:#3c3489; --info-s:#534ab7;
+  --err:#b42318;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#141318; --card:#1e1d24; --text:#ecebf2; --muted:#9a97ab; --line:#3a3846; --seg:#2a2933;
+  --warn-bg:#3a2809; --warn-t:#fac775; --warn-s:#efb35a;
+  --ok-bg:#1c2b10; --ok-t:#c0dd97; --ok-s:#97c459;
+  --info-bg:#26215c; --info-t:#cecbf6; --info-s:#afa9ec;
+  --err:#f97066;
+}}
 *,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{margin:0;padding:0}
 body{
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-  background:#d8c7eb;
-  color:#1f2937;
-  padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom);
-  min-height:100vh;
-  -webkit-text-size-adjust:100%;
+  background:var(--bg); color:var(--text);
+  -webkit-text-size-adjust:100%; -webkit-tap-highlight-color:transparent;
 }
-h1{
-  font-size:22px;
-  margin:16px 0 12px;
-  color:#5c2d91;
-  text-align:center;
-  font-weight:700;
+.app{max-width:480px;margin:0 auto;padding:0 16px calc(24px + env(safe-area-inset-bottom))}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 0 12px}
+.seg{display:flex;background:var(--seg);border-radius:10px;padding:3px;margin-bottom:10px}
+.seg button{flex:1;border:0;background:none;font:inherit;font-size:14px;color:var(--muted);padding:7px 0;border-radius:8px;cursor:pointer}
+.seg button.on{background:var(--accent);color:#fff;font-weight:600}
+.result{background:var(--accent);color:#fff;border-radius:14px;padding:12px 16px}
+.r-main{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.r-lab{font-size:12px;color:var(--accent-soft)}
+.r-ga{font-size:42px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.r-edc{font-size:23px;font-weight:600;line-height:1.3;text-align:right;font-variant-numeric:tabular-nums}
+.r-right{text-align:right}
+.r-extra{margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.2);font-size:14px;display:flex;justify-content:space-between}
+.r-extra b{font-size:17px}
+.verdict{border-radius:10px;padding:9px 12px;margin-top:10px}
+.verdict .vt{font-size:15px;font-weight:600}
+.verdict .vs{font-size:13px;margin-top:2px;line-height:1.4}
+.v-warn{background:var(--warn-bg);color:var(--warn-t)} .v-warn .vs{color:var(--warn-s)}
+.v-ok{background:var(--ok-bg);color:var(--ok-t)} .v-ok .vs{color:var(--ok-s)}
+.v-info{background:var(--info-bg);color:var(--info-t)} .v-info .vs{color:var(--info-s)}
+.v-err{background:var(--warn-bg);color:var(--err)}
+.panel{display:none}
+.panel.on{display:block}
+.field{margin-bottom:14px}
+.field>label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px}
+.or{font-size:12px;color:var(--muted);text-transform:none;margin:4px 0 10px;text-align:center}
+.date,.box{display:flex;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.date:focus-within,.box:focus-within{border-color:var(--focus);box-shadow:0 0 0 3px rgba(127,119,221,.25)}
+.date.bad{border-color:var(--err)}
+input[type=text]{
+  flex:1;min-width:0;border:0;background:none;font:inherit;font-size:17px;color:var(--text);
+  padding:11px 12px;outline:none;-webkit-appearance:none;appearance:none;font-variant-numeric:tabular-nums;
 }
-.card{
-  background:#fff;
-  border-radius:14px;
-  padding:14px 16px;
-  margin-bottom:12px;
-  box-shadow:0 1px 3px rgba(0,0,0,.05);
-}
-label{
-  display:block;
-  font-size:13px;
-  font-weight:600;
-  color:#4b5563;
-  margin-bottom:6px;
-}
-input[type=date],input[type=text],input[type=number]{
-  width:100%;
-  padding:12px;
-  font-size:17px;
-  border:1px solid #d1d5db;
-  border-radius:9px;
-  background:#fff;
-  font-family:inherit;
-  color:#1f2937;
-  -webkit-appearance:none;
-  appearance:none;
-}
-input:focus{
-  outline:none;
-  border-color:#5c2d91;
-  box-shadow:0 0 0 3px rgba(92,45,145,.18);
-}
-.pair{display:flex;gap:8px}
-.pair > *{flex:1}
-.ga-row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
-.ga-row input{flex:1}
-.ga-row .suffix{font-size:13px;color:#6b7280}
-.hint{font-size:12px;color:#6b7280;margin-top:6px}
-.result{
-  background:linear-gradient(135deg,#5c2d91,#7e3fb8);
-  color:#fff;
-  border-radius:14px;
-  padding:18px;
-  margin-top:4px;
-}
-.result-row{
-  display:flex;
-  justify-content:space-between;
-  align-items:baseline;
-  padding:6px 0;
-}
-.result-row + .result-row{border-top:1px solid rgba(255,255,255,.18)}
-.result-label{font-size:13px;opacity:.85}
-.result-value{font-size:18px;font-weight:700}
+input::placeholder{color:var(--muted);opacity:.7}
+.cal{position:relative;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--muted);flex:none}
+.cal svg{width:20px;height:20px;pointer-events:none}
+.cal input[type=date]{position:absolute;inset:0;opacity:0;width:100%;height:100%;border:0;cursor:pointer;-webkit-appearance:none}
+.ga{display:flex;gap:8px;align-items:center}
+.ga .box{width:72px;flex:none}
+.ga input{text-align:center;padding:11px 4px}
+.ga .u{font-size:13px;color:var(--muted)}
+.row{display:flex;gap:8px}
+.row>.grow{flex:1;min-width:0}
+.hint{font-size:12px;color:var(--muted);margin-top:5px}
+.detail{font-size:13px;color:var(--muted);line-height:1.6;margin-top:4px}
+.clear{display:block;margin:6px auto 0;background:none;border:0;color:var(--accent);font:inherit;font-size:14px;padding:8px 16px;cursor:pointer}
+@media (prefers-color-scheme:dark){.clear{color:#afa9ec}}
+.seg2{display:flex;background:var(--seg);border-radius:10px;padding:3px}
+.seg2 button{flex:1;border:0;background:none;font:inherit;font-size:15px;color:var(--muted);padding:9px 0;border-radius:8px;cursor:pointer}
+.seg2 button.on{background:var(--card);color:var(--text);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
 </style>
 </head>
 <body>
+<div class="app">
 
-<h1>Pregwheel</h1>
-
-<div class="card">
-  <label>LMP</label>
-  <div class="pair">
-    <input type="date" id="lmp-date">
-    <input type="text" id="lmp-text" placeholder="ddmmyyyy" inputmode="numeric">
+<div class="top">
+  <nav class="seg" id="tabs">
+    <button data-tab="quick" class="on">Quick</button>
+    <button data-tab="dating">Dating</button>
+    <button data-tab="ivf">IVF</button>
+  </nav>
+  <div class="result">
+    <div class="r-main">
+      <div><div class="r-lab">GA today</div><div class="r-ga" id="r-ga">—</div></div>
+      <div class="r-right"><div class="r-lab">EDC</div><div class="r-edc" id="r-edc">—</div></div>
+    </div>
+    <div class="r-extra" id="r-extra" hidden></div>
   </div>
+  <div id="verdict"></div>
 </div>
 
-<div class="card">
-  <label>EDC</label>
-  <div class="pair">
-    <input type="date" id="edc-date">
-    <input type="text" id="edc-text" placeholder="ddmmyyyy" inputmode="numeric">
+<!-- QUICK -->
+<section class="panel on" id="p-quick">
+  <div class="field"><label>EDC</label><div class="date" id="q-edc"></div></div>
+  <div class="field"><label>or LMP</label><div class="date" id="q-lmp"></div></div>
+  <div class="field">
+    <label>or GA on a date</label>
+    <div class="row">
+      <div class="ga" id="q-ga"></div>
+      <div class="date grow" id="q-gadate"></div>
+    </div>
+    <div class="hint">Date blank = today</div>
   </div>
-</div>
+  <div class="field"><label>GA on another date</label><div class="date" id="q-query"></div></div>
+  <button class="clear" data-clear="quick">Clear</button>
+</section>
 
-<div class="card">
-  <label>GA on a date</label>
-  <div class="ga-row">
-    <input type="number" id="ga-weeks" placeholder="wk" min="0" max="45" inputmode="numeric">
-    <span class="suffix">wk</span>
-    <input type="number" id="ga-days" placeholder="d" min="0" max="6" inputmode="numeric">
-    <span class="suffix">d</span>
-  </div>
-  <div class="pair">
-    <input type="date" id="ga-date">
-    <input type="text" id="ga-text" placeholder="ddmmyyyy" inputmode="numeric">
-  </div>
-  <div class="hint">Date blank = today. Fill any card and the others update.</div>
-</div>
+<!-- DATING -->
+<section class="panel" id="p-dating">
+  <div class="field"><label>LMP</label><div class="date" id="d-lmp"></div></div>
+  <div class="field"><label>USG date</label><div class="date" id="d-usg"></div></div>
+  <div class="field"><label>GA on scan</label><div class="ga" id="d-ga"></div></div>
+  <div class="detail" id="d-detail"></div>
+  <button class="clear" data-clear="dating">Clear</button>
+</section>
 
-<div class="card">
-  <label>Check GA on another date</label>
-  <div class="pair">
-    <input type="date" id="q-date">
-    <input type="text" id="q-text" placeholder="ddmmyyyy" inputmode="numeric">
+<!-- IVF -->
+<section class="panel" id="p-ivf">
+  <div class="field"><label>Transfer date</label><div class="date" id="i-date"></div></div>
+  <div class="field">
+    <label>Embryo</label>
+    <div class="seg2" id="i-day">
+      <button data-day="3">Day 3</button>
+      <button data-day="5" class="on">Day 5</button>
+    </div>
   </div>
-</div>
+  <div class="detail" id="i-detail"></div>
+  <button class="clear" data-clear="ivf">Clear</button>
+</section>
 
-<div class="result" id="result" style="display:none">
-  <div class="result-row"><span class="result-label">EDC</span><span class="result-value" id="r-edc">—</span></div>
-  <div class="result-row"><span class="result-label">GA today</span><span class="result-value" id="r-ga-today">—</span></div>
-  <div class="result-row" id="r-q-row" style="display:none"><span class="result-label" id="r-q-label">GA on date</span><span class="result-value" id="r-q">—</span></div>
 </div>
 
 <script>
-const DAY = 86400000;
+const DAY = 864e5;
 const addDays = (d,n) => new Date(d.getFullYear(), d.getMonth(), d.getDate()+n);
-const daysBetween = (a,b) => Math.round(
-  (Date.UTC(b.getFullYear(),b.getMonth(),b.getDate()) -
-   Date.UTC(a.getFullYear(),a.getMonth(),a.getDate())) / DAY);
-const fmt = d => `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
-const isoFmt = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const diff = (a,b) => Math.round((Date.UTC(b.getFullYear(),b.getMonth(),b.getDate()) - Date.UTC(a.getFullYear(),a.getMonth(),a.getDate()))/DAY);
+const pad = n => String(n).padStart(2,'0');
+const fmt = d => `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`;
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today = () => { const t = new Date(); return new Date(t.getFullYear(), t.getMonth(), t.getDate()); };
+const gaStr = days => `${Math.floor(days/7)}+${days%7}`;
+const plural = (n,w) => `${n} ${w}${n===1?'':'s'}`;
+const $ = id => document.getElementById(id);
 
-function today(){
-  const t = new Date();
-  return new Date(t.getFullYear(),t.getMonth(),t.getDate());
+const CAL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M16 3v4M8 3v4M4 11h16"/></svg>';
+
+function fmtDigits(v){
+  const g = v.replace(/\D/g,'').slice(0,8);
+  let o = g.slice(0,2);
+  if(g.length>2) o += '/'+g.slice(2,4);
+  if(g.length>4) o += '/'+g.slice(4);
+  return o;
 }
-
-// Progressive dd/mm/yyyy formatting from bare digits
-function digitsToFormatted(v){
-  const d = v.replace(/\D/g,'').slice(0,8);
-  let out = d.slice(0,2);
-  if(d.length>2) out += '/'+d.slice(2,4);
-  if(d.length>4) out += '/'+d.slice(4,8);
-  return out;
+// Returns Date, null (invalid/incomplete) or undefined (could still become an 8-digit date)
+function parseDigits(s, final){
+  const g = s.replace(/\D/g,'');
+  let d,m,y;
+  if(g.length===8){ d=+g.slice(0,2); m=+g.slice(2,4); y=+g.slice(4); }
+  else if(g.length===6){
+    const yy = g.slice(4);
+    if(!final && (yy==='19' || yy==='20')) return undefined;
+    d=+g.slice(0,2); m=+g.slice(2,4); y=2000+(+yy);
+  }
+  else return (!final && g.length===7) ? undefined : null;
+  const dt = new Date(y,m-1,d);
+  return (dt.getFullYear()===y && dt.getMonth()===m-1 && dt.getDate()===d) ? dt : null;
 }
-
-// Accepts ddmmyyyy, ddmmyy, or any of those with separators
-function parseTyped(s){
-  if(!s) return null;
-  const digits = s.replace(/\D/g,'');
-  let d,mo,y;
-  if(digits.length===8){ d=+digits.slice(0,2); mo=+digits.slice(2,4); y=+digits.slice(4); }
-  else if(digits.length===6){ d=+digits.slice(0,2); mo=+digits.slice(2,4); y=+digits.slice(4); y += y<50?2000:1900; }
-  else return null;
-  const date = new Date(y,mo-1,d);
-  return (date.getFullYear()===y && date.getMonth()===mo-1 && date.getDate()===d) ? date : null;
-}
-
 function parseIso(s){
-  if(!s) return null;
-  const m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  if(!m) return null;
-  const d = new Date(+m[1],+m[2]-1,+m[3]);
-  return isNaN(d)?null:d;
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');
+  return m ? new Date(+m[1],+m[2]-1,+m[3]) : null;
 }
 
-function gaString(lmp, on){
-  const days = daysBetween(lmp, on);
-  if(days<0) return null;
-  return `${Math.floor(days/7)}+${days%7}`;
-}
-
-// Keep a date picker + numpad text field in sync; auto-format digits as they're typed
-function bindDate(dateId, textId, onChange){
-  const dEl = document.getElementById(dateId);
-  const tEl = document.getElementById(textId);
-  dEl.addEventListener('change', () => {
-    const d = parseIso(dEl.value);
-    tEl.value = d ? fmt(d) : '';
-    onChange(d);
+function dateField(host, onChange){
+  host.innerHTML = `<input type="text" inputmode="numeric" placeholder="dd/mm/yy" autocomplete="off" enterkeyhint="done"><span class="cal">${CAL}<input type="date" tabindex="-1" aria-label="Pick date"></span>`;
+  const t = host.querySelector('input[type=text]');
+  const p = host.querySelector('input[type=date]');
+  let val = null;
+  const emit = () => onChange(val, t.value === '');
+  t.addEventListener('input', e => {
+    if(!e.inputType || !e.inputType.startsWith('delete')) t.value = fmtDigits(t.value);
+    host.classList.remove('bad');
+    const r = parseDigits(t.value, false);
+    if(r === undefined) return;
+    val = r; p.value = r ? iso(r) : '';
+    emit();
   });
-  tEl.addEventListener('input', e => {
-    if(!e.inputType || !e.inputType.startsWith('delete')){
-      tEl.value = digitsToFormatted(tEl.value);
-    }
-    const d = parseTyped(tEl.value);
-    if(d) dEl.value = isoFmt(d);
-    else if(!tEl.value) dEl.value = '';
-    onChange(d);
+  t.addEventListener('blur', () => {
+    const r = parseDigits(t.value, true);
+    const changed = (r?+r:null) !== (val?+val:null);
+    val = r; p.value = r ? iso(r) : '';
+    host.classList.toggle('bad', !r && t.value !== '');
+    if(changed) emit();
+  });
+  p.addEventListener('click', () => { try{ p.showPicker(); }catch(_){} });
+  p.addEventListener('change', () => {
+    val = parseIso(p.value);
+    t.value = val ? fmt(val) : '';
+    host.classList.remove('bad');
+    emit();
   });
   return {
-    get(){ return parseIso(dEl.value) || parseTyped(tEl.value); },
-    set(d){ dEl.value = d?isoFmt(d):''; tEl.value = d?fmt(d):''; }
+    get: () => val,
+    set(d){ val = d; t.value = d ? fmt(d) : ''; p.value = d ? iso(d) : ''; host.classList.remove('bad'); }
   };
 }
 
-let lmp = null;
-
-const lmpF = bindDate('lmp-date','lmp-text', d => { if(d){ lmp = d; sync('lmp'); } });
-const edcF = bindDate('edc-date','edc-text', d => { if(d){ lmp = addDays(d,-280); sync('edc'); } });
-const gaDateF = bindDate('ga-date','ga-text', () => gaChanged());
-const qF = bindDate('q-date','q-text', () => renderResult());
-
-const weeksEl = document.getElementById('ga-weeks');
-const daysEl = document.getElementById('ga-days');
-weeksEl.addEventListener('input', gaChanged);
-daysEl.addEventListener('input', gaChanged);
-
-function gaChanged(){
-  const w = parseInt(weeksEl.value,10);
-  if(isNaN(w)) return;
-  const d = parseInt(daysEl.value,10) || 0;
-  const asOf = gaDateF.get() || today();
-  lmp = addDays(asOf, -(w*7 + d));
-  sync('ga');
+function gaField(host, onChange){
+  host.innerHTML = `<span class="box"><input type="text" inputmode="numeric" maxlength="2" placeholder="wk"></span><span class="u">w</span><span class="box"><input type="text" inputmode="numeric" maxlength="1" placeholder="d"></span><span class="u">d</span>`;
+  const [w,d] = host.querySelectorAll('input');
+  w.addEventListener('input', () => {
+    w.value = w.value.replace(/\D/g,'').slice(0,2);
+    if(w.value.length===2 || (w.value.length===1 && +w.value>=5)) d.focus();
+    onChange();
+  });
+  d.addEventListener('input', () => {
+    d.value = d.value.replace(/[^0-6]/g,'').slice(0,1);
+    onChange();
+  });
+  d.addEventListener('keydown', e => { if(e.key==='Backspace' && d.value==='') w.focus(); });
+  return {
+    get(){ const wk = parseInt(w.value,10); return isNaN(wk) ? null : wk*7 + (parseInt(d.value,10)||0); },
+    set(days){ if(days==null || days<0){ w.value=''; d.value=''; } else { w.value=Math.floor(days/7); d.value=days%7; } },
+    empty: () => w.value==='' && d.value===''
+  };
 }
 
-function sync(source){
+/* ---------- state ---------- */
+let tab = 'quick';
+const state = { quick:{lmp:null}, dating:{lmp:null}, ivf:{lmp:null} };
+
+/* ---------- QUICK ---------- */
+let qSource = null;
+const qEdc = dateField($('q-edc'), (d,empty) => { if(d){ state.quick.lmp = addDays(d,-280); qSync('edc'); } else if(empty) clearQuick(); });
+const qLmp = dateField($('q-lmp'), (d,empty) => { if(d){ state.quick.lmp = d; qSync('lmp'); } else if(empty) clearQuick(); });
+const qGa = gaField($('q-ga'), () => { if(qGa.empty()) return clearQuick(); qFromGa(); });
+const qGaDate = dateField($('q-gadate'), () => {
+  if(qSource==='ga') qFromGa();
+  else if(state.quick.lmp) qSync('gadate');
+});
+const qQuery = dateField($('q-query'), () => render());
+
+function qFromGa(){
+  const days = qGa.get();
+  if(days==null) return;
+  state.quick.lmp = addDays(qGaDate.get() || today(), -days);
+  qSync('ga');
+}
+function qSync(src){
+  const lmp = state.quick.lmp;
   if(!lmp) return;
-  if(source!=='lmp') lmpF.set(lmp);
-  if(source!=='edc') edcF.set(addDays(lmp,280));
-  if(source!=='ga'){
-    const asOf = gaDateF.get() || today();
-    const dd = daysBetween(lmp, asOf);
-    if(dd>=0){ weeksEl.value = Math.floor(dd/7); daysEl.value = dd%7; }
-    else { weeksEl.value=''; daysEl.value=''; }
+  qSource = (src==='gadate') ? qSource : src;
+  if(src!=='lmp') qLmp.set(lmp);
+  if(src!=='edc') qEdc.set(addDays(lmp,280));
+  if(src!=='ga'){
+    const dd = diff(lmp, qGaDate.get() || today());
+    qGa.set(dd>=0 ? dd : null);
   }
-  renderResult();
+  render();
+}
+function clearQuick(){
+  state.quick.lmp = null; qSource = null;
+  [qEdc,qLmp,qGaDate,qQuery].forEach(f=>f.set(null)); qGa.set(null);
+  render();
 }
 
-function renderResult(){
-  if(!lmp) return;
-  document.getElementById('result').style.display='block';
-  document.getElementById('r-edc').textContent = fmt(addDays(lmp,280));
-  document.getElementById('r-ga-today').textContent = gaString(lmp, today()) ?? '—';
-  const q = qF.get();
-  const row = document.getElementById('r-q-row');
-  if(q){
-    document.getElementById('r-q-label').textContent = `GA on ${fmt(q)}`;
-    document.getElementById('r-q').textContent = gaString(lmp, q) ?? 'before LMP';
-    row.style.display='flex';
-  } else row.style.display='none';
+/* ---------- DATING ---------- */
+// ACOG CO 700 redating thresholds; bracket chosen by GA on scan day by LMP
+const BRACKETS = [
+  {max:62,  limit:5,  label:'up to 8+6'},
+  {max:111, limit:7,  label:'9+0 to 15+6'},
+  {max:153, limit:10, label:'16+0 to 21+6'},
+  {max:195, limit:14, label:'22+0 to 27+6'},
+  {max:Infinity, limit:21, label:'28+0 or later'}
+];
+const dLmp = dateField($('d-lmp'), () => computeDating());
+const dUsg = dateField($('d-usg'), () => computeDating());
+const dGa  = gaField($('d-ga'), () => computeDating());
+
+function computeDating(){
+  const L = dLmp.get(), U = dUsg.get(), g = dGa.get();
+  const s = state.dating;
+  s.lmp = null; s.verdict = null; s.detail = '';
+  const usgLmp = (U && g!=null) ? addDays(U,-g) : null;
+
+  if(L && usgLmp){
+    const lmpGA = diff(L,U);
+    if(lmpGA < 0){
+      s.verdict = {cls:'v-err', t:'USG date is before LMP', s:'Check the dates.'};
+    } else {
+      const off = Math.abs(lmpGA - g);
+      const dir = g < lmpGA ? 'behind' : 'ahead of';
+      const b = BRACKETS.find(x => lmpGA <= x.max);
+      const redate = off > b.limit;
+      s.lmp = redate ? usgLmp : L;
+      if(off === 0){
+        s.verdict = {cls:'v-ok', t:'Keep LMP dating', s:'Scan matches LMP exactly.'};
+      } else if(redate){
+        let sub = `Scan is ${plural(off,'day')} ${dir} LMP. ACOG redates if more than ${plural(b.limit,'day')} at ${b.label}.`;
+        if(lmpGA >= 196) sub += ' Third-trimester redating: rule out growth abnormality first.';
+        s.verdict = {cls:'v-warn', t:'Use USG dating', s:sub};
+      } else {
+        s.verdict = {cls:'v-ok', t:'Keep LMP dating', s:`Scan is ${plural(off,'day')} ${dir} LMP, within the ${b.limit}-day limit at ${b.label}.`};
+      }
+      s.detail = `EDC by LMP ${fmt(addDays(L,280))} · by USG ${fmt(addDays(usgLmp,280))}<br>GA on scan by LMP ${gaStr(lmpGA)} · by USG ${gaStr(g)}`;
+      if(diff(s.lmp,U) >= 154) s.detail += '<br>If this is the first scan, ACOG counts the pregnancy as suboptimally dated (no scan before 22+0).';
+    }
+  } else if(usgLmp){
+    s.lmp = usgLmp;
+    s.verdict = {cls:'v-info', t:'USG dating', s:'No LMP entered.'};
+  } else if(L){
+    s.lmp = L;
+    s.verdict = {cls:'v-info', t:'LMP dating', s:'Add the scan to check it.'};
+  }
+  render();
 }
+
+/* ---------- IVF ---------- */
+let ivfDay = 5;
+const iDate = dateField($('i-date'), () => computeIvf());
+$('i-day').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  ivfDay = +b.dataset.day;
+  $('i-day').querySelectorAll('button').forEach(x => x.classList.toggle('on', x===b));
+  computeIvf();
+});
+function computeIvf(){
+  const T = iDate.get(), s = state.ivf;
+  s.lmp = null; s.detail = '';
+  if(T){
+    const edc = addDays(T, ivfDay===5 ? 261 : 263);
+    s.lmp = addDays(edc,-280);
+    s.detail = `GA on transfer day ${gaStr(14+ivfDay)} · EDC = transfer + ${ivfDay===5?261:263} days`;
+  }
+  render();
+}
+
+/* ---------- render ---------- */
+function render(){
+  const s = state[tab], lmp = s.lmp;
+  if(lmp){
+    const dd = diff(lmp, today());
+    $('r-ga').textContent = dd>=0 ? gaStr(dd) : '—';
+    $('r-edc').textContent = fmt(addDays(lmp,280));
+  } else {
+    $('r-ga').textContent = '—'; $('r-edc').textContent = '—';
+  }
+  const ex = $('r-extra');
+  const q = tab==='quick' ? qQuery.get() : null;
+  if(q && lmp){
+    const dq = diff(lmp,q);
+    ex.innerHTML = `<span>GA on ${fmt(q)}</span><b>${dq>=0 ? gaStr(dq) : 'before LMP'}</b>`;
+    ex.hidden = false;
+  } else ex.hidden = true;
+
+  const v = tab==='dating' ? state.dating.verdict : null;
+  $('verdict').innerHTML = v ? `<div class="verdict ${v.cls}"><div class="vt">${v.t}</div><div class="vs">${v.s}</div></div>` : '';
+  $('d-detail').innerHTML = state.dating.detail || '';
+  $('i-detail').innerHTML = state.ivf.detail || '';
+}
+
+/* ---------- tabs & clear ---------- */
+$('tabs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  tab = b.dataset.tab;
+  document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x===b));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id==='p-'+tab));
+  render();
+});
+document.querySelectorAll('[data-clear]').forEach(b => b.addEventListener('click', () => {
+  const k = b.dataset.clear;
+  if(k==='quick') clearQuick();
+  if(k==='dating'){ dLmp.set(null); dUsg.set(null); dGa.set(null); computeDating(); }
+  if(k==='ivf'){ iDate.set(null); computeIvf(); }
+}));
 </script>
 </body>
 </html>
